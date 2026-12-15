@@ -1,0 +1,51 @@
+{
+  "businessConfig": {
+    "schema": [
+      {
+        "default": "https://aisenseapi.com/services/v1/webhook_capture",
+        "description": "Base URL for the welcome notification capture service.",
+        "label": "Webhook Capture Base URL",
+        "name": "webhook_capture_base_url",
+        "type": "url"
+      }
+    ]
+  },
+  "eventing": {
+    "commerce": [
+      {
+        "events": [
+          {
+            "description": "Check committed customer saves for new account creation.",
+            "fields": [
+              {
+                "name": "email"
+              },
+              {
+                "name": "created_at"
+              },
+              {
+                "name": "updated_at"
+              }
+            ],
+            "label": "Customer Saved After Commit",
+            "name": "observer.customer_save_commit_after",
+            "runtimeActions": [
+              "customer-welcome/customer-welcome-notifier"
+            ]
+          }
+        ],
+        "provider": {
+          "description": "Delivers committed customer saves to the welcome notifier.",
+          "label": "Customer Welcome Events"
+        }
+      }
+    ]
+  },
+  "metadata": {
+    "description": "Commerce App Builder application",
+    "displayName": "proj-55f6117f-bdd8-4ee6-825f-560ee3b920e0",
+    "id": "proj-55f6117f-bdd8-4ee6-825f-560ee3b920e0",
+    "upgradeMode": "manual",
+    "version": "1.0.0"
+  }
+}

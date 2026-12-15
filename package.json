@@ -1,0 +1,26 @@
+{
+  "name": "proj-55f6117f-bdd8-4ee6-825f-560ee3b920e0",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@adobe/aio-commerce-lib-app": "^2.0.0",
+    "@adobe/aio-commerce-lib-config": "^1.10.0",
+    "@adobe/aio-commerce-sdk": "^2.1.1",
+    "@ljharb/tsconfig": "^0.2.3",
+    "ts-loader": "^9.6.2",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@tsconfig/bases": "^1.0.31"
+  },
+  "description": "Commerce App Builder application",
+  "scripts": {
+    "test": "node --test src/commerce-extensibility-1/actions/customer-welcome-notifier/__tests__/*.test.js",
+    "typecheck:actions": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "npm run typecheck:actions",
+    "postinstall": "npx aio-commerce-lib-app hooks postinstall"
+  },
+  "imports": {
+    "#app.commerce.config": "./src/commerce-extensibility-1/.generated/app.commerce.config.js"
+  }
+}
