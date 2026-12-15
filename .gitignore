@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Workspace credentials and local env
+.env
+.aio
+*-stageAppBuilder.json
+*-Production.json
+console.json
+
+# App Builder build/deploy output
+dist/
+.parcel-cache/
+coverage/
