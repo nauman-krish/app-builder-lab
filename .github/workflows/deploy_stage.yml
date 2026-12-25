@@ -1,37 +1,122 @@
-name: AIO App CI
+name: Deploy to Stage
 
+# A merge to main is checked, then waits for approval on stage-deploy.
+# Roll back or restore with Run workflow and the SHA of a commit already on main.
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full 40-character SHA of a commit on main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
 jobs:
-  deploy:
-    name: Deploy to Stage
-    runs-on: ${{ matrix.os }}
-    environment: stage
-    strategy:
-      max-parallel: 1
-      matrix:
-        node-version: ['20']
-        os: [ubuntu-latest]
+  target:
+    name: Confirm target
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.confirm.outputs.commit }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: ${{ matrix.node-version }}
-      - name: npm install
-        run: npm i
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the request
+        id: confirm
+        env:
+          COMMIT: ${{ inputs.commit || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$GITHUB_REF" = refs/heads/main ] || fail "Run this workflow from main"
+          [ "$ACTOR" = "$OWNER" ] || fail "Only the repository owner may deploy"
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "Use the full 40-character commit SHA"
+          git merge-base --is-ancestor "$COMMIT" HEAD || fail "The commit is not on main"
+          # Without a reviewer rule GitHub would deploy straight away, so stop instead.
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/stage-deploy"             --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length')             || fail "Cannot read the stage-deploy environment"
+          [ "$reviewers" -ge 1 ] || fail "stage-deploy has no required reviewer"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Stage deployment requested"
+            echo "- Workspace: stageAppBuilder"
+            echo "- Commit: $COMMIT"
+            echo "- Started by: $ACTOR"
+          } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+  checks:
+    needs: target
+    uses: ./.github/workflows/checks.yml
+    with:
+      ref: ${{ needs.target.outputs.commit }}
+
+  deploy:
+    name: Deploy to Stage
+    needs: [target, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: stage-deploy
+    concurrency:
+      group: workspace-stageAppBuilder
+      cancel-in-progress: false
+    steps:
+      - name: Credentials are complete and target stageAppBuilder
+        env:
+          EXPECTED_WORKSPACE: stageAppBuilder
+          CLIENTID: ${{ secrets.CLIENTID }}
+          CLIENTSECRET: ${{ secrets.CLIENTSECRET }}
+          TECHNICALACCID: ${{ secrets.TECHNICALACCID }}
+          TECHNICALACCEMAIL: ${{ secrets.TECHNICALACCEMAIL }}
+          IMSORGID: ${{ secrets.IMSORGID }}
+          SCOPES: ${{ secrets.SCOPES }}
+          AIO_RUNTIME_NAMESPACE: ${{ secrets.AIO_RUNTIME_NAMESPACE }}
+          AIO_RUNTIME_AUTH: ${{ secrets.AIO_RUNTIME_AUTH }}
+          AIO_PROJECT_ID: ${{ secrets.AIO_PROJECT_ID }}
+          AIO_PROJECT_NAME: ${{ secrets.AIO_PROJECT_NAME }}
+          AIO_PROJECT_ORG_ID: ${{ secrets.AIO_PROJECT_ORG_ID }}
+          AIO_PROJECT_WORKSPACE_ID: ${{ secrets.AIO_PROJECT_WORKSPACE_ID }}
+          AIO_PROJECT_WORKSPACE_NAME: ${{ secrets.AIO_PROJECT_WORKSPACE_NAME }}
+          AIO_PROJECT_WORKSPACE_DETAILS_SERVICES: ${{ secrets.AIO_PROJECT_WORKSPACE_DETAILS_SERVICES }}
+          CUSTOMER_KEY_SECRET: ${{ secrets.CUSTOMER_KEY_SECRET }}
+        run: |
+          for name in CLIENTID CLIENTSECRET TECHNICALACCID TECHNICALACCEMAIL IMSORGID SCOPES \
+            AIO_RUNTIME_NAMESPACE AIO_RUNTIME_AUTH AIO_PROJECT_ID AIO_PROJECT_NAME AIO_PROJECT_ORG_ID \
+            AIO_PROJECT_WORKSPACE_ID AIO_PROJECT_WORKSPACE_NAME AIO_PROJECT_WORKSPACE_DETAILS_SERVICES CUSTOMER_KEY_SECRET; do
+            [ -n "${!name}" ] || { echo "::error::Missing secret $name"; exit 1; }
+          done
+          [ "$AIO_PROJECT_WORKSPACE_NAME" = "$EXPECTED_WORKSPACE" ] || { echo "::error::Wrong workspace"; exit 1; }
+          [ "${#CUSTOMER_KEY_SECRET}" -ge 32 ] || { echo "::error::CUSTOMER_KEY_SECRET is too short"; exit 1; }
+        shell: bash
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.target.outputs.commit }}
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci
       - name: Setup CLI
-        uses: adobe/aio-cli-setup-action@1.3.0
+        uses: adobe/aio-cli-setup-action@5a7a7313f7024283e7eb384dc79b69b02effb307 # 1.3.0
         with:
-          os: ${{ matrix.os }}
-          version: 11.x.x
+          os: ubuntu-latest
+          version: 12.0.0
       - name: Auth
-        uses: adobe/aio-apps-action@4.1.0
+        uses: adobe/aio-apps-action@6d7fdea67de9ef5ee3bf4c730aeaa5eaa7e2c533 # 4.1.0
         with:
-          os: ${{ matrix.os }}
+          os: ubuntu-latest
           command: oauth_sts
           CLIENTID: ${{ secrets.CLIENTID }}
           CLIENTSECRET: ${{ secrets.CLIENTSECRET }}
@@ -42,9 +127,9 @@ jobs:
       - name: Build
         env:
           AIO_RUNTIME_NAMESPACE: ${{ secrets.AIO_RUNTIME_NAMESPACE }}
-        uses: adobe/aio-apps-action@4.1.0
+        uses: adobe/aio-apps-action@6d7fdea67de9ef5ee3bf4c730aeaa5eaa7e2c533 # 4.1.0
         with:
-          os: ${{ matrix.os }}
+          os: ubuntu-latest
           command: build
       - name: Deploy
         env:
@@ -56,8 +141,13 @@ jobs:
           AIO_PROJECT_WORKSPACE_ID: ${{ secrets.AIO_PROJECT_WORKSPACE_ID }}
           AIO_PROJECT_WORKSPACE_NAME: ${{ secrets.AIO_PROJECT_WORKSPACE_NAME }}
           AIO_PROJECT_WORKSPACE_DETAILS_SERVICES: ${{ secrets.AIO_PROJECT_WORKSPACE_DETAILS_SERVICES }}
-        uses: adobe/aio-apps-action@4.1.0
+          CUSTOMER_KEY_SECRET: ${{ secrets.CUSTOMER_KEY_SECRET }}
+        uses: adobe/aio-apps-action@6d7fdea67de9ef5ee3bf4c730aeaa5eaa7e2c533 # 4.1.0
         with:
-          os: ${{ matrix.os }}
+          os: ubuntu-latest
           command: deploy
           noPublish: true
+      - name: Record result
+        env:
+          COMMIT: ${{ needs.target.outputs.commit }}
+        run: echo "Deployed $COMMIT to stageAppBuilder." >> "$GITHUB_STEP_SUMMARY"
