@@ -38,7 +38,8 @@ A team should add a second reviewer and turn on **Prevent self-review**.
 1. Merge a pull request whose checks pass.
 2. Open the **Deploy to Stage** run. Check the workspace and commit in its summary.
 3. Choose **Review deployments**, then **Approve and deploy**.
-4. If `app.commerce.config.ts` or `.generated/` changed, reinstall the app in Commerce App Management.
+4. The deploy log says whether Commerce needs an app upgrade. It only plans one (`upgradeMode` is `manual`),
+   so apply it in Commerce App Management.
 5. Run the Stage verification below.
 
 ## Stage verification
