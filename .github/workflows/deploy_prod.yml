@@ -108,6 +108,8 @@ jobs:
           AIO_PROJECT_ID: ${{ secrets.AIO_PROJECT_ID }}
           AIO_PROJECT_NAME: ${{ secrets.AIO_PROJECT_NAME }}
           AIO_PROJECT_ORG_ID: ${{ secrets.AIO_PROJECT_ORG_ID }}
+          # The SDK post-deploy hook needs the IMS org. The generated workflow omits it.
+          AIO_PROJECT_ORG_IMS__ORG__ID: ${{ secrets.IMSORGID }}
           AIO_PROJECT_WORKSPACE_ID: ${{ secrets.AIO_PROJECT_WORKSPACE_ID }}
           AIO_PROJECT_WORKSPACE_NAME: ${{ secrets.AIO_PROJECT_WORKSPACE_NAME }}
           AIO_PROJECT_WORKSPACE_DETAILS_SERVICES: ${{ secrets.AIO_PROJECT_WORKSPACE_DETAILS_SERVICES }}
