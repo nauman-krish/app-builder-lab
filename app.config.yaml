@@ -2,6 +2,8 @@ application:
   hooks:
     # aio skips database provisioning unless this directory exists (extension-only app).
     post-app-build: mkdir -p dist/application/actions
+    # `aio app test` runs this instead of Jest. The app uses Node's built-in test runner.
+    test: npm test
   runtimeManifest:
     packages: {}
     database:

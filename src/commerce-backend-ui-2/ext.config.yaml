@@ -5,6 +5,8 @@ hooks:
   pre-app-build: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-build
   pre-app-dev: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-dev
   pre-app-run: EXTENSION=backend-ui/2 npx aio-commerce-lib-app hooks pre-app-run
+  # `aio app test` runs this instead of Jest. The app uses Node's built-in test runner.
+  test: node --test 'src/commerce-backend-ui-2/actions/**/__tests__/*.test.js'
 
 operations:
   view:
