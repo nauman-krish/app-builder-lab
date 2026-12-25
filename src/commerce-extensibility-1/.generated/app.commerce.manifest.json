@@ -1,7 +1,7 @@
 {
   "adminUi": {
     "menu": {
-      "description": "Read-only history of welcome notification attempts for a customer.",
+      "description": "Read-only history of welcome message attempts for one customer.",
       "id": "welcome_delivery_history",
       "label": "Nauman Welcome Delivery History",
       "pageTitle": "Nauman Welcome Delivery History",
@@ -67,6 +67,6 @@
     "displayName": "proj-55f6117f-bdd8-4ee6-825f-560ee3b920e0",
     "id": "proj-55f6117f-bdd8-4ee6-825f-560ee3b920e0",
     "upgradeMode": "manual",
-    "version": "1.1.0"
+    "version": "1.1.1"
   }
 }

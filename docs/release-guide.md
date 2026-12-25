@@ -40,6 +40,8 @@ A team should add a second reviewer and turn on **Prevent self-review**.
 3. Choose **Review deployments**, then **Approve and deploy**.
 4. The deploy log says whether Commerce needs an app upgrade. It only plans one (`upgradeMode` is `manual`),
    so apply it in Commerce App Management.
+   The deploy also publishes the `stageAppBuilder` extension points to the App Registry, where Commerce finds the
+   Admin page. An upgrade reloads that page only if the `adminUi` config changed.
 5. Run the Stage verification below.
 
 ## Stage verification
