@@ -53,7 +53,11 @@ This prefers a missed welcome over a duplicate one.
 |---|---|
 | `customer-welcome-notifier` | Commerce events only (`web: no`) |
 | delivery history (new, read-only) | IMS token and org headers; accepts one validated customer ID |
-| Admin menu page (new) | Commerce role permission (`aclProtected`) |
+| Admin menu page (new) | Any Admin user of this Commerce instance (no role permission) |
 
-The role permission hides the Admin page only. The history action itself accepts any valid IMS
-token for the org, so an org user without the role could still call it directly.
+Changed 2026-12-25: the page was protected with `aclProtected`, but the app owner cannot grant role
+permissions on the shared training instance, so the flag was removed. Any Admin user there can now look
+up a customer ID and see delivery times, statuses and capture IDs. The page shows no names or emails.
+Restore `aclProtected: true` before using this app outside the lab.
+
+The history action itself still requires a valid IMS token for the org.

@@ -6,7 +6,7 @@ export default defineConfig({
     id: "proj-55f6117f-bdd8-4ee6-825f-560ee3b920e0",
     displayName: "proj-55f6117f-bdd8-4ee6-825f-560ee3b920e0",
     description: "Commerce App Builder application",
-    version: "1.0.0",
+    version: "1.1.0",
   },
   businessConfig: {
     schema: [{
@@ -20,11 +20,10 @@ export default defineConfig({
   adminUi: {
     menu: {
       id: "welcome_delivery_history",
-      label: "Welcome Delivery History",
+      label: "Nauman Welcome Delivery History",
       description: "Read-only history of welcome notification attempts for a customer.",
       parentMenu: MENU_CUSTOMERS,
-      pageTitle: "Welcome Delivery History",
-      aclProtected: true,
+      pageTitle: "Nauman Welcome Delivery History",
     },
   },
   installation: {
