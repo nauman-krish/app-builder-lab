@@ -1,14 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMain } from '../index.js';
+import { createMain as createMainWithStorage } from '../index.js';
+import { SECRET, fakeStorage } from '../../shared/testing/fake-storage.js';
 import schema from '../../../../commerce-configuration-1/.generated/configuration-schema.json' with { type: 'json' };
 
+const createMain = (config, send) => createMainWithStorage(config, send, {
+  openDb: fakeStorage().openDb, putCurrentStatus: async () => {},
+});
 const created_at = '2026-03-04 12:34:56';
 const defaultUrl = 'https://aisenseapi.com/services/v1/webhook_capture';
 const customUrl = 'https://capture.example.test/custom/capture';
 
 function event(updated_at = created_at) {
-  return { data: { value: { email: 'new@example.test', created_at, updated_at } } };
+  return { CUSTOMER_KEY_SECRET: SECRET, data: { value: { entity_id: 42, email: 'new@example.test', created_at, updated_at } } };
 }
 
 function configWith(value, observed) {

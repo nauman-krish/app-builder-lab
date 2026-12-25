@@ -7,8 +7,12 @@ node_modules/
 *-stageAppBuilder.json
 *-Production.json
 console.json
+workspace*.json
 
 # App Builder build/deploy output
 dist/
 .parcel-cache/
 coverage/
+
+# Generated action URLs
+src/commerce-backend-ui-2/web-src/src/config.json
