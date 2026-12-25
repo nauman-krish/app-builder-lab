@@ -148,7 +148,8 @@ jobs:
         with:
           os: ubuntu-latest
           command: deploy
-          noPublish: true
+          # Commerce reads the Admin page from the App Registry, which only publishing updates.
+          noPublish: false
       - name: Record result
         env:
           COMMIT: ${{ needs.target.outputs.commit }}
