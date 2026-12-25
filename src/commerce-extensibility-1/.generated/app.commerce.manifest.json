@@ -1,4 +1,14 @@
 {
+  "adminUi": {
+    "menu": {
+      "aclProtected": true,
+      "description": "Read-only history of welcome notification attempts for a customer.",
+      "id": "welcome_delivery_history",
+      "label": "Welcome Delivery History",
+      "pageTitle": "Welcome Delivery History",
+      "parentMenu": "customers"
+    }
+  },
   "businessConfig": {
     "schema": [
       {
@@ -17,6 +27,9 @@
           {
             "description": "Check committed customer saves for new account creation.",
             "fields": [
+              {
+                "name": "entity_id"
+              },
               {
                 "name": "email"
               },
@@ -38,6 +51,15 @@
           "description": "Delivers committed customer saves to the welcome notifier.",
           "label": "Customer Welcome Events"
         }
+      }
+    ]
+  },
+  "installation": {
+    "customInstallationSteps": [
+      {
+        "description": "Creates the welcome-delivery-history collection and its indexes.",
+        "name": "Set up welcome delivery history",
+        "script": "./scripts/setup-database.ts"
       }
     ]
   },
